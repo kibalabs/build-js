@@ -1,0 +1,29 @@
+{
+  "printWidth": 160,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": true,
+  "jsxSingleQuote": true,
+  "quoteProps": "as-needed",
+  "trailingComma": "all",
+  "bracketSpacing": true,
+  "bracketSameLine": false,
+  "arrowParens": "always",
+  "objectWrap": "preserve",
+  "experimentalOperatorPosition": "start",
+  "endOfLine": "lf",
+  "insertFinalNewline": true,
+  "sortImports": {
+    "ignoreCase": true,
+    "newlinesBetween": true,
+    "internalPattern": ["@src/"],
+    "customGroups": [
+      {
+        "groupName": "react",
+        "elementNamePattern": ["react", "react-dom"]
+      }
+    ],
+    "groups": ["builtin", "react", "external", "internal", ["parent", "sibling", "index", "subpath", "style"], "unknown"]
+  }
+}

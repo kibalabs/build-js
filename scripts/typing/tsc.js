@@ -60,13 +60,19 @@ export const runTsc = (filePaths, compilerOptions) => {
   const configDirectory = path.join(process.cwd(), 'node_modules', '.cache', 'kibalabs-build');
   fs.mkdirSync(configDirectory, { recursive: true });
   const configPath = path.join(configDirectory, `tsconfig.${process.pid}.json`);
-  fs.writeFileSync(configPath, JSON.stringify({
-    // NOTE(krishan711): since typescript 6 rootDir defaults to the tsconfig directory, so default it to the project instead
-    compilerOptions: resolveCompilerOptionPaths({ rootDir: process.cwd(), ...compilerOptions }),
-    files: filePaths.map((filePath) => path.resolve(filePath)),
-  }));
+  fs.writeFileSync(
+    configPath,
+    JSON.stringify({
+      // NOTE(krishan711): since typescript 6 rootDir defaults to the tsconfig directory, so default it to the project instead
+      compilerOptions: resolveCompilerOptionPaths({ rootDir: process.cwd(), ...compilerOptions }),
+      files: filePaths.map((filePath) => path.resolve(filePath)),
+    }),
+  );
   try {
-    const result = spawnSync(process.execPath, [getTscPath(), '--project', configPath, '--pretty', 'false'], { encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024 });
+    const result = spawnSync(process.execPath, [getTscPath(), '--project', configPath, '--pretty', 'false'], {
+      encoding: 'utf-8',
+      maxBuffer: 256 * 1024 * 1024,
+    });
     if (result.error) {
       throw result.error;
     }

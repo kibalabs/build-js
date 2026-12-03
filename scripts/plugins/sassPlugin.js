@@ -81,7 +81,9 @@ export const sassPlugin = ({ baseEntryName = 'index' } = {}) => {
       const baseStyleModuleIds = baseEntryChunk ? collectStyleModuleIds(baseEntryChunk) : new Set();
       entryChunks.forEach((chunk) => {
         const styleModuleIds = chunk === baseEntryChunk ? baseStyleModuleIds : collectStyleModuleIds(chunk);
-        const chunkStyles = [...styleModuleIds].filter((moduleId) => chunk === baseEntryChunk || !baseStyleModuleIds.has(moduleId)).map((moduleId) => moduleStyles.get(moduleId));
+        const chunkStyles = [...styleModuleIds]
+          .filter((moduleId) => chunk === baseEntryChunk || !baseStyleModuleIds.has(moduleId))
+          .map((moduleId) => moduleStyles.get(moduleId));
         if (chunkStyles.length === 0) {
           return;
         }

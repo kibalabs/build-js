@@ -5,11 +5,11 @@ import { fileURLToPath } from 'url';
 import pluginReact from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
+import { removeUndefinedProperties } from '../util.js';
 import { createIndexPlugin } from './createIndexPlugin.js';
 import { createRuntimeConfigPlugin } from './createRuntimeConfigPlugin.js';
 import { injectSeoPlugin } from './injectSeoPlugin.js';
 import { createVendorChunking } from './vendorChunks.js';
-import { removeUndefinedProperties } from '../util.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -47,7 +47,7 @@ export const buildReactAppViteConfig = (inputParams = {}) => {
       vendorChunking.plugin,
       ...(params.addHtmlOutput ? [createIndexPlugin({ templateFilePath: indexTemplateFilePath, name, entryFilePath: params.entryFilePath })] : []),
       ...(params.addRuntimeConfig ? [createRuntimeConfigPlugin({ vars: runtimeConfigVars })] : []),
-      ...((params.seoTags || params.title) ? [injectSeoPlugin({ title: params.title || name, tags: params.seoTags || [] })] : []),
+      ...(params.seoTags || params.title ? [injectSeoPlugin({ title: params.title || name, tags: params.seoTags || [] })] : []),
     ],
     mode: process.env.NODE_ENV || 'production',
     server: {

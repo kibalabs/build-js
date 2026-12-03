@@ -17,7 +17,7 @@ Requires Node 22.12+.
 | `build-react-app-vite` | Builds a React app from `src/index.tsx` into `dist/` (`--start` runs the dev server) |
 | `build-module-rolldown` | Builds a library from `src/index.ts` into `dist/` with type declarations and css |
 | `build-server` | Builds a Node server from `src/index.ts` into `dist/` |
-| `lint` | Oxlint and Stylelint (`--fix` to fix) |
+| `lint` | Oxlint, Oxfmt and Stylelint (`--fix` to fix and format) |
 | `type-check` | Type-checks `src/` |
 | `kiba-publish` | Publishes to npm (`--next` for a prerelease) |
 
