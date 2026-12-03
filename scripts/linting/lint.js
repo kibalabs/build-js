@@ -105,7 +105,7 @@ export const runLinting = async (inputParams = {}) => {
   if (params.eslintConfigOverride) {
     throw new Error('eslintConfigOverride is no longer supported since linting moved to oxlint, use oxlintConfigOverride ({ rules, ignorePatterns, overrides }) instead');
   }
-  const workingDirectory = params.directory || process.cwd();
+  const workingDirectory = path.resolve(params.directory || process.cwd());
 
   const oxlintMessages = runOxlint(params, workingDirectory);
   const stylelintMessages = params.skipStylelint ? null : await runStylelint(params, workingDirectory);
