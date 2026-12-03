@@ -920,7 +920,7 @@
       "element"
     ],
     "react/button-has-type": "error",
-    "react-js/function-component-definition": [
+    "react/function-component-definition": [
       "error",
       {
         "namedComponents": [
@@ -989,57 +989,17 @@
         "ignoreDestructuring": false
       }
     ],
-    "eslint-js/consistent-return": "error",
-    "eslint-js/dot-notation": [
-      "error",
-      {
-        "allowKeywords": true
-      }
-    ],
-    "eslint-js/no-irregular-whitespace": "error",
-    "eslint-js/no-misleading-character-class": "error",
-    "eslint-js/no-restricted-exports": [
-      "error",
-      {
-        "restrictedNamedExports": [
-          "default",
-          "then"
-        ]
-      }
-    ],
-    "eslint-js/no-restricted-syntax": [
-      "error",
-      {
-        "selector": "ForInStatement",
-        "message": "for..in loops iterate over the entire prototype chain, which is virtually never what you want. Use Object.{keys,values,entries}, and iterate over the resulting array."
-      },
-      {
-        "selector": "LabeledStatement",
-        "message": "Labels are a form of GOTO; using them makes code confusing and hard to maintain and understand."
-      },
-      {
-        "selector": "WithStatement",
-        "message": "`with` is disallowed in strict mode because it makes code impossible to predict and optimize."
-      }
-    ],
-    "eslint-js/no-undef-init": "error",
-    "eslint-js/no-unreachable-loop": "error",
-    "eslint-js/sort-imports": [
+    "no-irregular-whitespace": "error",
+    "no-misleading-character-class": "error",
+    "sort-imports": [
       "error",
       {
         "ignoreCase": true,
         "ignoreDeclarationSort": true
       }
     ],
-    "import-js/export": "error",
-    "import-js/no-duplicates": "error",
+    "import/no-duplicates": "error",
     "import-js/no-extraneous-dependencies": "error",
-    "import-js/no-useless-path-segments": [
-      "error",
-      {
-        "commonjs": true
-      }
-    ],
     "import-js/order": [
       "error",
       {
@@ -1083,16 +1043,6 @@
       "error",
       "multiline"
     ],
-    "react-js/jsx-no-bind": [
-      "error",
-      {
-        "ignoreRefs": true,
-        "allowArrowFunctions": true,
-        "allowFunctions": false,
-        "allowBind": false,
-        "ignoreDOMComponents": true
-      }
-    ],
     "react-js/jsx-one-expression-per-line": [
       "error",
       {
@@ -1117,10 +1067,7 @@
         "prop": "parens-new-line"
       }
     ],
-    "react-js/no-deprecated": "error",
-    "react-js/no-invalid-html-attribute": "error",
-    "react-js/no-unused-prop-types": "error",
-    "react-js/require-render-return": "error"
+    "react-js/no-unused-prop-types": "error"
   },
   "overrides": [
     {

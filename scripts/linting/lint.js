@@ -52,12 +52,13 @@ const runOxlint = (params, workingDirectory) => {
   const configPath = path.join(workingDirectory, `.oxlintrc.${process.pid}.json`);
   fs.writeFileSync(configPath, JSON.stringify(buildOxlintConfig(params)));
   try {
-    let messages = runOxlintPass(configPath, workingDirectory, params.fix);
-    // NOTE(krishan711): oxlint skips fixes that overlap within a run (e.g. import/order and sort-imports) so this repeats them like eslint does
-    for (let pass = 1; params.fix && pass < 10; pass += 1) {
-      const previousCount = messages.length;
-      messages = runOxlintPass(configPath, workingDirectory, true);
-      if (messages.length >= previousCount) {
+    let messages = runOxlintPass(configPath, workingDirectory, false);
+    // NOTE(krishan711): oxlint skips overlapping fixes and doesn't fix problems its own fixes create, so this repeats them like eslint does
+    for (let pass = 0; params.fix && pass < 10; pass += 1) {
+      runOxlintPass(configPath, workingDirectory, true);
+      const previousMessages = messages;
+      messages = runOxlintPass(configPath, workingDirectory, false);
+      if (JSON.stringify(messages) === JSON.stringify(previousMessages)) {
         break;
       }
     }

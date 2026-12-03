@@ -23,7 +23,7 @@ export const buildTsConfig = (inputParams = {}) => {
       skipLibCheck: true,
       noUnusedLocals: false,
       noUnusedParameters: false,
-      noImplicitReturns: false,
+      noImplicitReturns: true,
       noFallthroughCasesInSwitch: false,
       allowSyntheticDefaultImports: true,
       esModuleInterop: true,
