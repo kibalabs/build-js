@@ -1,7 +1,7 @@
 
 export default (config) => {
   const newConfig = config;
-  newConfig.eslintConfigOverride = {
+  newConfig.oxlintConfigOverride = {
     rules: {
       'no-console': 'off',
       'class-methods-use-this': 'off',

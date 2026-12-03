@@ -17,7 +17,7 @@ Requires Node 22.12+.
 | `build-react-app-vite` | Builds a React app from `src/index.tsx` into `dist/` (`--start` runs the dev server) |
 | `build-module-rolldown` | Builds a library from `src/index.ts` into `dist/` with type declarations and css |
 | `build-server` | Builds a Node server from `src/index.ts` into `dist/` |
-| `lint` | ESLint and Stylelint (`--fix` to fix) |
+| `lint` | Oxlint and Stylelint (`--fix` to fix) |
 | `type-check` | Type-checks `src/` |
 | `kiba-publish` | Publishes to npm (`--next` for a prerelease) |
 
@@ -39,6 +39,7 @@ export default (config) => {
 
 - Apps: `title`, `seoTags` (`MetaTag`/`Tag` from `@kibalabs/build/scripts/react-app-vite/injectSeoPlugin.js`), `viteConfigModifier`, `analyzeBundle`. Environment variables starting with `KRT_` are set on `window` at runtime.
 - Libraries: `entries`, `rolldownConfigModifier`.
+- Linting: `oxlintConfigOverride` (`{ rules, ignorePatterns, overrides }`, in oxlint's config format), `stylelintConfigModifier`.
 
 ## Libraries with several entries
 

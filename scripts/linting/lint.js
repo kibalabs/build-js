@@ -1,19 +1,85 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import chalk from 'chalk';
-import { ESLint } from 'eslint';
 import stylelint from 'stylelint';
 
-import { buildEslintConfig } from './eslint.config.js';
+import { buildOxlintConfig } from './oxlint.config.js';
 import { buildStylelintConfig } from './stylelint.config.js';
 import { buildParams } from '../util.js';
 
 
+const getOxlintPath = () => path.join(path.dirname(fileURLToPath(import.meta.resolve('oxlint/package.json'))), 'bin', 'oxlint');
+
+// NOTE(krishan711): oxlint reports rules as `plugin(rule)`, e.g. `eslint(no-console)` or `import(no-cycle)`, this matches the names used in the config
+const getRuleName = (code) => {
+  const match = /^(.+)\((.+)\)$/.exec(code || '');
+  if (!match) {
+    return code || 'general';
+  }
+  return match[1] === 'eslint' ? match[2] : `${match[1]}/${match[2]}`;
+};
+
+const runOxlint = (params, workingDirectory) => {
+  // NOTE(krishan711): the config lives in the project because oxlint resolves ignorePatterns relative to the config file
+  const configPath = path.join(workingDirectory, `.oxlintrc.${process.pid}.json`);
+  fs.writeFileSync(configPath, JSON.stringify(buildOxlintConfig(params)));
+  try {
+    const result = spawnSync(process.execPath, [getOxlintPath(), '--config', configPath, '--format', 'json', ...(params.fix ? ['--fix'] : []), '.'], {
+      cwd: workingDirectory,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+    });
+    let output;
+    try {
+      output = JSON.parse(result.stdout);
+    } catch {
+      throw new Error(`oxlint failed with exit code ${result.status}: ${result.stdout}${result.stderr}`);
+    }
+    return output.diagnostics.map((diagnostic) => {
+      const span = diagnostic.labels?.[0]?.span;
+      return {
+        filePath: path.resolve(workingDirectory, diagnostic.filename),
+        line: span?.line || 0,
+        column: span?.column || 0,
+        rule: getRuleName(diagnostic.code),
+        message: diagnostic.help ? `${diagnostic.message} (${diagnostic.help})` : diagnostic.message,
+        severity: diagnostic.severity === 'error' ? 'error' : 'warning',
+      };
+    });
+  } finally {
+    fs.rmSync(configPath, { force: true });
+  }
+};
+
+const runStylelint = async (params, workingDirectory) => {
+  const stylelintResult = await stylelint.lint({
+    files: [
+      `${workingDirectory}/src/**/*.css`,
+      `${workingDirectory}/src/**/*.scss`,
+    ],
+    config: buildStylelintConfig(params),
+    fix: !!params.fix,
+    allowEmptyInput: true,
+  });
+  return stylelintResult.results.flatMap((result) => result.warnings.map((warning) => ({
+    filePath: result.source,
+    line: warning.line || 0,
+    column: warning.column || 0,
+    endLine: warning.endLine,
+    endColumn: warning.endColumn,
+    rule: warning.rule || 'general',
+    message: warning.text,
+    severity: warning.severity === 'error' ? 'error' : 'warning',
+  })));
+};
+
 export const runLinting = async (inputParams = {}) => {
   const defaultParams = {
     configModifier: undefined,
-    eslintConfigOverride: undefined,
+    oxlintConfigOverride: undefined,
     stylelintConfigModifier: undefined,
     directory: undefined,
     outputFile: undefined,
@@ -22,201 +88,81 @@ export const runLinting = async (inputParams = {}) => {
     skipStylelint: false,
   };
   const params = await buildParams(defaultParams, inputParams);
+  if (params.eslintConfigOverride) {
+    throw new Error('eslintConfigOverride is no longer supported since linting moved to oxlint, use oxlintConfigOverride ({ rules, ignorePatterns, overrides }) instead');
+  }
   const workingDirectory = params.directory || process.cwd();
 
-  // Run ESLint
-  const eslintConfig = buildEslintConfig(params);
-  const eslint = new ESLint({
-    baseConfig: eslintConfig,
-    overrideConfig: params.eslintConfigOverride,
-    overrideConfigFile: true,
-    fix: !!params.fix,
-    errorOnUnmatchedPattern: false,
-  });
-  const eslintResults = await eslint.lintFiles([
-    `${workingDirectory}/**/*.js`,
-    `${workingDirectory}/**/*.jsx`,
-    `${workingDirectory}/**/*.ts`,
-    `${workingDirectory}/**/*.tsx`,
-  ]);
-  if (params.fix) {
-    await ESLint.outputFixes(eslintResults);
-  }
+  const oxlintMessages = runOxlint(params, workingDirectory);
+  const stylelintMessages = params.skipStylelint ? null : await runStylelint(params, workingDirectory);
 
-  // Run Stylelint
-  let stylelintResults = [];
-  if (!params.skipStylelint) {
-    const stylelintConfig = buildStylelintConfig(params);
-    const stylelintResult = await stylelint.lint({
-      files: [
-        `${workingDirectory}/src/**/*.css`,
-        `${workingDirectory}/src/**/*.scss`,
-      ],
-      config: stylelintConfig,
-      fix: !!params.fix,
-      allowEmptyInput: true,
-    });
-    stylelintResults = stylelintResult.results;
-  }
-
-  // Format and output results
-  const formatter = new PrettyFormatter();
-  console.log(formatter.formatEslint(eslintResults));
-  if (stylelintResults.length > 0) {
-    console.log(formatter.formatStylelint(stylelintResults));
+  console.log(formatMessages('Oxlint', oxlintMessages));
+  if (stylelintMessages) {
+    console.log(formatMessages('Stylelint', stylelintMessages));
   }
 
   if (params.outputFile) {
     const fileFormat = params.outputFileFormat || 'json';
-    const annotationFormatter = new GitHubAnnotationsFormatter();
+    const allMessages = [...oxlintMessages, ...(stylelintMessages || [])];
     let resultText;
     if (fileFormat === 'annotations') {
-      const eslintAnnotations = JSON.parse(annotationFormatter.formatEslint(eslintResults));
-      const stylelintAnnotations = JSON.parse(annotationFormatter.formatStylelint(stylelintResults));
-      resultText = JSON.stringify([...eslintAnnotations, ...stylelintAnnotations]);
+      resultText = JSON.stringify(allMessages.map(buildAnnotation));
+    } else if (fileFormat === 'json') {
+      resultText = JSON.stringify(allMessages);
     } else {
-      const eslintFormatter = await eslint.loadFormatter(fileFormat);
-      resultText = eslintFormatter.format(eslintResults);
+      throw new Error(`Unknown output file format '${fileFormat}', must be one of ['annotations', 'json']`);
     }
     console.log(`Saving lint results to ${params.outputFile}`);
     fs.writeFileSync(params.outputFile, resultText);
   }
 };
 
-class GitHubAnnotationsFormatter {
-  formatEslint(eslintResults) {
-    const annotations = [];
-    eslintResults.filter((result) => result.errorCount > 0 || result.warningCount > 0).forEach((result) => {
-      result.messages.filter((message) => message.severity > 0).forEach((message) => {
-        const annotation = {
-          path: path.relative(process.cwd(), result.filePath),
-          start_line: message.line,
-          end_line: message.endLine || message.line,
-          message: `[${message.ruleId || 'general'}] ${message.message}`,
-          annotation_level: message.severity === 2 ? 'failure' : 'warning',
-        };
-        if (annotation.start_line === annotation.end_line) {
-          annotation.start_column = message.column;
-          annotation.end_column = message.endColumn || message.column;
-        }
-        annotations.push(annotation);
-      });
-    });
-    return JSON.stringify(annotations);
+const buildAnnotation = (message) => {
+  const annotation = {
+    path: path.relative(process.cwd(), message.filePath),
+    start_line: message.line,
+    end_line: message.endLine || message.line,
+    message: `[${message.rule}] ${message.message}`,
+    annotation_level: message.severity === 'error' ? 'failure' : 'warning',
+  };
+  if (annotation.start_line === annotation.end_line) {
+    annotation.start_column = message.column;
+    annotation.end_column = message.endColumn || message.column;
   }
+  return annotation;
+};
 
-  formatStylelint(stylelintResults) {
-    const annotations = [];
-    stylelintResults.filter((result) => result.warnings.length > 0).forEach((result) => {
-      result.warnings.forEach((warning) => {
-        const annotation = {
-          path: path.relative(process.cwd(), result.source),
-          start_line: warning.line,
-          end_line: warning.endLine || warning.line,
-          message: `[${warning.rule || 'general'}] ${warning.text}`,
-          annotation_level: warning.severity === 'error' ? 'failure' : 'warning',
-        };
-        if (annotation.start_line === annotation.end_line) {
-          annotation.start_column = warning.column;
-          annotation.end_column = warning.endColumn || warning.column;
-        }
-        annotations.push(annotation);
-      });
-    });
-    return JSON.stringify(annotations);
+const getSummary = (errorCount, warningCount) => {
+  let summary = '';
+  if (errorCount) {
+    summary += chalk.red(`${errorCount} errors`);
   }
-}
+  if (warningCount) {
+    summary = summary ? `${summary} and ` : '';
+    summary += chalk.yellow(`${warningCount} warnings`);
+  }
+  return summary;
+};
 
-class PrettyFormatter {
-  getSummary(errorCount, warningCount) {
-    let summary = '';
-    if (errorCount) {
-      summary += chalk.red(`${errorCount} errors`);
-    }
-    if (warningCount) {
-      summary = summary ? `${summary} and ` : '';
-      summary += chalk.yellow(`${warningCount} warnings`);
-    }
-    return summary;
-  }
-
-  formatEslint(eslintResults) {
-    const fileMessageMap = {};
-    let totalFixableErrorCount = 0;
-    let totalFixableWarningCount = 0;
-    eslintResults.filter((result) => result.errorCount > 0 || result.warningCount > 0).forEach((result) => {
-      const messages = [];
-      const filePath = path.relative(process.cwd(), result.filePath);
-      result.messages.filter((message) => message.severity > 0).forEach((message) => {
-        messages.push({
-          filePath,
-          line: message.line || 0,
-          column: message.column || 0,
-          rule: message.ruleId || 'general',
-          message: message.message,
-          severity: message.severity === 2 ? 'error' : 'warning',
-        });
-      });
-      fileMessageMap[filePath] = messages;
-      totalFixableErrorCount += result.fixableErrorCount;
-      totalFixableWarningCount += result.fixableWarningCount;
+const formatMessages = (label, messages) => {
+  const fileMessagesMap = messages.reduce((accumulatedValue, message) => {
+    const filePath = path.relative(process.cwd(), message.filePath);
+    return { ...accumulatedValue, [filePath]: [...(accumulatedValue[filePath] || []), message] };
+  }, {});
+  let totalErrorCount = 0;
+  let totalWarningCount = 0;
+  let output = Object.entries(fileMessagesMap).reduce((accumulatedValue, [filePath, fileMessages]) => {
+    const lines = fileMessages.map((message) => {
+      const color = message.severity === 'error' ? chalk.red : chalk.yellow;
+      const location = chalk.grey(`${filePath}:${message.line}:${message.column}`);
+      return `${location} [${color(message.rule)}] ${message.message}`;
     });
-    let totalErrorCount = 0;
-    let totalWarningCount = 0;
-    let output = Object.keys(fileMessageMap).reduce((accumulatedValue, filePath) => {
-      const fileMessages = fileMessageMap[filePath].reduce((innerAccumulatedValue, message) => {
-        const color = message.severity === 'error' ? chalk.red : chalk.yellow;
-        const location = chalk.grey(`${message.filePath}:${message.line}:${message.column}`);
-        innerAccumulatedValue.push(`${location} [${color(message.rule)}] ${message.message}`);
-        return innerAccumulatedValue;
-      }, []);
-      const errorCount = fileMessageMap[filePath].filter((message) => message.severity === 'error').length;
-      totalErrorCount += errorCount;
-      const warningCount = fileMessageMap[filePath].filter((message) => message.severity !== 'error').length;
-      totalWarningCount += warningCount;
-      return `${accumulatedValue}\n${this.getSummary(errorCount, warningCount)} in ${filePath}\n${fileMessages.join('\n')}\n`;
-    }, '');
-    output += (totalErrorCount || totalWarningCount) ? `\n${chalk.blue('[ESLint]')} Failed due to ${this.getSummary(totalErrorCount, totalWarningCount)}.` : chalk.green('[ESLint] Passed.');
-    const fixableSummary = this.getSummary(totalFixableErrorCount, totalFixableWarningCount);
-    if (fixableSummary) {
-      output += `\n\n${fixableSummary} are fixable with --fix (${chalk.bold('make lint-fix')} if in a @kibalabs formatted repo).`;
-    }
-    return output;
-  }
-
-  formatStylelint(stylelintResults) {
-    const fileMessageMap = {};
-    stylelintResults.filter((result) => result.warnings.length > 0).forEach((result) => {
-      const messages = [];
-      const filePath = path.relative(process.cwd(), result.source);
-      result.warnings.forEach((warning) => {
-        messages.push({
-          filePath,
-          line: warning.line || 0,
-          column: warning.column || 0,
-          rule: warning.rule || 'general',
-          message: warning.text,
-          severity: warning.severity === 'error' ? 'error' : 'warning',
-        });
-      });
-      fileMessageMap[filePath] = messages;
-    });
-    let totalErrorCount = 0;
-    let totalWarningCount = 0;
-    let output = Object.keys(fileMessageMap).reduce((accumulatedValue, filePath) => {
-      const fileMessages = fileMessageMap[filePath].reduce((innerAccumulatedValue, message) => {
-        const color = message.severity === 'error' ? chalk.red : chalk.yellow;
-        const location = chalk.grey(`${message.filePath}:${message.line}:${message.column}`);
-        innerAccumulatedValue.push(`${location} [${color(message.rule)}] ${message.message}`);
-        return innerAccumulatedValue;
-      }, []);
-      const errorCount = fileMessageMap[filePath].filter((message) => message.severity === 'error').length;
-      totalErrorCount += errorCount;
-      const warningCount = fileMessageMap[filePath].filter((message) => message.severity !== 'error').length;
-      totalWarningCount += warningCount;
-      return `${accumulatedValue}\n${this.getSummary(errorCount, warningCount)} in ${filePath}\n${fileMessages.join('\n')}\n`;
-    }, '');
-    output += (totalErrorCount || totalWarningCount) ? `\n${chalk.blue('[Stylelint]')} Failed due to ${this.getSummary(totalErrorCount, totalWarningCount)}.` : chalk.green('[Stylelint] Passed.');
-    return output;
-  }
-}
+    const errorCount = fileMessages.filter((message) => message.severity === 'error').length;
+    totalErrorCount += errorCount;
+    const warningCount = fileMessages.length - errorCount;
+    totalWarningCount += warningCount;
+    return `${accumulatedValue}\n${getSummary(errorCount, warningCount)} in ${filePath}\n${lines.join('\n')}\n`;
+  }, '');
+  output += (totalErrorCount || totalWarningCount) ? `\n${chalk.blue(`[${label}]`)} Failed due to ${getSummary(totalErrorCount, totalWarningCount)}. Some may be fixable with --fix (${chalk.bold('make lint-fix')} if in a @kibalabs formatted repo).` : chalk.green(`[${label}] Passed.`);
+  return output;
+};

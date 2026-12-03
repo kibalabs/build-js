@@ -16,16 +16,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 - [MINOR] Changed module builds to emit one css file per entry with the styles of everything it imports (statically or lazily) instead of one per chunk, so shared and lazily loaded chunks (e.g. with `multiEntry`) no longer get css files of their own that nothing loads
 - [MINOR] Changed module builds to remove the output directory first, so files that are no longer built (e.g. chunks with old hashes) don't get published
 - [MINOR] Updated @stylistic/eslint-plugin to v6, linting now uses its `list-style` rule (a multi-line list has each item on its own line, fixable with `--fix`) instead of `object-curly-newline`
-- [MINOR] Updated type-check and declaration generation to typescript v7 (installed as `typescript-7`, run through its `tsc`), typescript v6 stays for typescript-eslint
+- [MINOR] Updated type-check and declaration generation to typescript v7 (run through its `tsc`)
 - [MINOR] Updated typescript to v6, type-check and declaration generation keep the v5 defaults for `types` and `noUncheckedSideEffectImports`
 - [MINOR] Fixed build-module-rolldown and build-server ignoring output options, so production builds are now minified (and modules get source maps) as configured
 - [PATCH] Fixed PACKAGE_NAME and PACKAGE_VERSION defines being dropped by Rolldown by moving them to transform.define
 - [PATCH] Fixed build-module-rolldown failing on scss/css imports since Rolldown removed css bundling, the sass plugin now emits each chunk's styles as a css file (e.g. dist/index.css) as before
 - [PATCH] Fixed app configs importing `MetaTag`/`Tag` from `@kibalabs/build/scripts/plugins/injectSeoPlugin.js` (moved to `scripts/react-app-vite/`)
 - [MINOR] Updated type-check to use the automatic jsx runtime (`react-jsx`) to match the lint config and the builds, so `import React` is no longer needed just for jsx
+- [MAJOR] Changed `lint` from ESLint to Oxlint, which runs the same rules much faster (yieldseeker app, hooke app, white-owl app, ui-react and core-js: about 60s in total with ESLint, about 10s with Oxlint including stylelint) (the stylistic rules run through Oxlint's ESLint-compatible JS plugin support for `@stylistic/eslint-plugin`). `eslintConfigOverride` is replaced by `oxlintConfigOverride` (`{ rules, ignorePatterns, overrides }` in oxlint's format) and an error says so if a config modifier still sets it. Rules are named the oxlint way (e.g. `typescript/no-shadow`, `react/jsx-key`) and `eslint-disable` comments still work. Differences from ESLint: unused imports are reported (and removed by `--fix`) by `no-unused-vars` instead of `unused-imports/no-unused-imports`, `import/no-cycle` is off (ESLint never resolved TypeScript imports so it never reported a cycle), oxlint's `react/function-component-definition` also checks components wrapped in `React.memo`, and `typescript/no-duplicate-enum-values` reports on the first member with the value. The `json` output file format is now a list of `{ filePath, line, column, rule, message, severity }` and other ESLint formatter names are no longer supported
 
 ### Removed
 - [MAJOR] Removed all webpack and babel support
+- [MAJOR] Removed ESLint, its plugins, typescript-eslint and typescript v6
 - [MINOR] Removed the unused `getNodeModuleSize`, `findModulePath`, `calculateFolderSize`, `getFileSize` and `getFileSizes` from `scripts/util.js`
 
 ## [0.14.1] - 2026-01-29

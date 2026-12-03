@@ -4,7 +4,7 @@ const defaultParams = {
 };
 
 export const buildTsConfig = (inputParams = {}) => {
-  // eslint-disable-next-line unused-imports/no-unused-vars
+  // eslint-disable-next-line no-unused-vars
   const params = { ...defaultParams, ...removeUndefinedProperties(inputParams) };
   return {
     compilerOptions: {
