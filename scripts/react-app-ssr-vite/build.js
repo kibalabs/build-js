@@ -23,6 +23,7 @@ export const buildSsrReactApp = async (inputParams = {}) => {
     runtimeConfigVars: {},
     seoTags: [],
     packageFilePath: path.join(process.cwd(), './package.json'),
+    entryFilePath: path.join(process.cwd(), './src/index.tsx'),
     outputDirectory: path.join(process.cwd(), './dist'),
     publicDirectory: path.join(process.cwd(), './public'),
     appEntryFilePath: path.join(process.cwd(), './src/App.tsx'),
