@@ -4,9 +4,9 @@ import path from 'node:path';
 import chalk from 'chalk';
 import { glob } from 'glob';
 
-import { buildParams } from '../util.js';
 import { buildTsConfig } from './ts.config.js';
 import { runTsc } from './tsc.js';
+import { buildParams } from '../util.js';
 
 const defaultParams = {
   configModifier: undefined,
@@ -106,7 +106,7 @@ export class PrettyFormatter {
       totalWarningCount += warningCount;
       return `${accumulatedValue}\n${this.getSummary(errorCount, warningCount)} in ${filePath}\n${fileMessages.join('\n')}\n`;
     }, '');
-    output += totalErrorCount || totalWarningCount ? `\nFailed due to ${this.getSummary(totalErrorCount, totalWarningCount)}.` : chalk.green('Passed.');
+    output += (totalErrorCount || totalWarningCount) ? `\nFailed due to ${this.getSummary(totalErrorCount, totalWarningCount)}.` : chalk.green('Passed.');
     return output;
   }
 }

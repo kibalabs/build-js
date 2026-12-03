@@ -11,6 +11,7 @@ const RULE_NAMES = [
   'no-restricted-syntax',
   'no-undef-init',
   'no-unreachable-loop',
+  'sort-imports',
 ];
 
 export default {

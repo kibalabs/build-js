@@ -4,8 +4,9 @@ import path from 'node:path';
 import { sync } from 'glob';
 import { rolldown } from 'rolldown';
 
-import { buildParams } from '../util.js';
 import { buildModuleRolldownConfig } from './module.config.js';
+import { buildParams } from '../util.js';
+
 
 const getEntryFilePaths = (params) => {
   if (params.entries) {

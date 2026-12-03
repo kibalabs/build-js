@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { removeUndefinedProperties } from '../util.js';
 
+
 const resolvePluginPath = (name) => fileURLToPath(import.meta.resolve(name));
 
 export const buildOxlintConfig = (inputParams = {}) => {

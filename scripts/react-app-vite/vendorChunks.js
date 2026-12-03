@@ -55,35 +55,30 @@ export const createVendorChunking = ({ largePackageSize = 100 * 1024 } = {}) => 
   const isLargePackage = (moduleId) => (packageSizes.get(getNodeModuleName(moduleId)) || 0) >= largePackageSize;
   const codeSplitting = {
     includeDependenciesRecursively: false,
-    groups: [
-      {
-        debugName: 'vendor-kibalabs',
-        name: getKibalabsChunkName,
-        test: KIBALABS_PACKAGE_PATTERN,
-        priority: 30,
-      },
-      {
-        // NOTE(krishan711): the parts of a large package that are needed up front and the parts only used
-        // lazily go into separate chunks, otherwise the lazy parts get loaded up front with the rest
-        debugName: 'vendor-large',
-        name: (moduleId) => `vendor-${getChunkSafeName(getNodeModuleName(moduleId))}`,
-        test: (moduleId) => NODE_MODULES_PATTERN.test(moduleId) && isLargePackage(moduleId),
-        tags: ['$initial'],
-        priority: 20,
-      },
-      {
-        debugName: 'vendor-large-lazy',
-        name: (moduleId) => `vendor-${getChunkSafeName(getNodeModuleName(moduleId))}-lazy`,
-        test: (moduleId) => NODE_MODULES_PATTERN.test(moduleId) && isLargePackage(moduleId),
-        priority: 15,
-      },
-      {
-        name: 'vendor-small',
-        test: NODE_MODULES_PATTERN,
-        tags: ['$initial'],
-        priority: 10,
-      },
-    ],
+    groups: [{
+      debugName: 'vendor-kibalabs',
+      name: getKibalabsChunkName,
+      test: KIBALABS_PACKAGE_PATTERN,
+      priority: 30,
+    }, {
+      // NOTE(krishan711): the parts of a large package that are needed up front and the parts only used
+      // lazily go into separate chunks, otherwise the lazy parts get loaded up front with the rest
+      debugName: 'vendor-large',
+      name: (moduleId) => `vendor-${getChunkSafeName(getNodeModuleName(moduleId))}`,
+      test: (moduleId) => NODE_MODULES_PATTERN.test(moduleId) && isLargePackage(moduleId),
+      tags: ['$initial'],
+      priority: 20,
+    }, {
+      debugName: 'vendor-large-lazy',
+      name: (moduleId) => `vendor-${getChunkSafeName(getNodeModuleName(moduleId))}-lazy`,
+      test: (moduleId) => NODE_MODULES_PATTERN.test(moduleId) && isLargePackage(moduleId),
+      priority: 15,
+    }, {
+      name: 'vendor-small',
+      test: NODE_MODULES_PATTERN,
+      tags: ['$initial'],
+      priority: 10,
+    }],
   };
   return { plugin, codeSplitting, strictExecutionOrder: true };
 };
