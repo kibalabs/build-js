@@ -989,6 +989,7 @@
         "ignoreDestructuring": false
       }
     ],
+    "eslint-js/consistent-return": "error",
     "no-irregular-whitespace": "error",
     "no-misleading-character-class": "error",
     "sort-imports": [
