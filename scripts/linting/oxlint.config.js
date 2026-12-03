@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { removeUndefinedProperties } from '../util.js';
 
 
+const resolvePluginPath = (name) => fileURLToPath(import.meta.resolve(name));
+
 export const buildOxlintConfig = (inputParams = {}) => {
   const defaultParams = {
     oxlintConfigOverride: undefined,
@@ -13,8 +15,13 @@ export const buildOxlintConfig = (inputParams = {}) => {
   const configOverride = params.oxlintConfigOverride || {};
   return {
     ...baseConfig,
-    // NOTE(krishan711): an absolute path so the plugin resolves from @kibalabs/build wherever the generated config is written
-    jsPlugins: [fileURLToPath(import.meta.resolve('@stylistic/eslint-plugin'))],
+    // NOTE(krishan711): absolute paths so the plugins resolve from @kibalabs/build wherever the generated config is written. The eslint versions of the import and react plugins are aliased as oxlint reserves their names for its own rules
+    jsPlugins: [
+      resolvePluginPath('@stylistic/eslint-plugin'),
+      { name: 'eslint-js', specifier: fileURLToPath(new URL('./eslintCoreRulesPlugin.js', import.meta.url)) },
+      { name: 'import-js', specifier: resolvePluginPath('eslint-plugin-import') },
+      { name: 'react-js', specifier: resolvePluginPath('eslint-plugin-react') },
+    ],
     ignorePatterns: [...baseConfig.ignorePatterns, ...(configOverride.ignorePatterns || [])],
     rules: { ...baseConfig.rules, ...(configOverride.rules || {}) },
     overrides: [...baseConfig.overrides, ...(configOverride.overrides || [])],

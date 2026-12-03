@@ -22,33 +22,46 @@ const getRuleName = (code) => {
   return match[1] === 'eslint' ? match[2] : `${match[1]}/${match[2]}`;
 };
 
+const runOxlintPass = (configPath, workingDirectory, shouldFix) => {
+  const result = spawnSync(process.execPath, [getOxlintPath(), '--config', configPath, '--format', 'json', '--report-unused-disable-directives', ...(shouldFix ? ['--fix'] : []), '.'], {
+    cwd: workingDirectory,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  let output;
+  try {
+    output = JSON.parse(result.stdout);
+  } catch {
+    throw new Error(`oxlint failed with exit code ${result.status}: ${result.stdout}${result.stderr}`);
+  }
+  return output.diagnostics.map((diagnostic) => {
+    const span = diagnostic.labels?.[0]?.span;
+    return {
+      filePath: path.resolve(workingDirectory, diagnostic.filename),
+      line: span?.line || 0,
+      column: span?.column || 0,
+      rule: getRuleName(diagnostic.code),
+      message: diagnostic.help ? `${diagnostic.message} (${diagnostic.help})` : diagnostic.message,
+      severity: diagnostic.severity === 'error' ? 'error' : 'warning',
+    };
+  });
+};
+
 const runOxlint = (params, workingDirectory) => {
   // NOTE(krishan711): the config lives in the project because oxlint resolves ignorePatterns relative to the config file
   const configPath = path.join(workingDirectory, `.oxlintrc.${process.pid}.json`);
   fs.writeFileSync(configPath, JSON.stringify(buildOxlintConfig(params)));
   try {
-    const result = spawnSync(process.execPath, [getOxlintPath(), '--config', configPath, '--format', 'json', ...(params.fix ? ['--fix'] : []), '.'], {
-      cwd: workingDirectory,
-      encoding: 'utf8',
-      maxBuffer: 256 * 1024 * 1024,
-    });
-    let output;
-    try {
-      output = JSON.parse(result.stdout);
-    } catch {
-      throw new Error(`oxlint failed with exit code ${result.status}: ${result.stdout}${result.stderr}`);
+    let messages = runOxlintPass(configPath, workingDirectory, params.fix);
+    // NOTE(krishan711): oxlint skips fixes that overlap within a run (e.g. import/order and sort-imports) so this repeats them like eslint does
+    for (let pass = 1; params.fix && pass < 10; pass += 1) {
+      const previousCount = messages.length;
+      messages = runOxlintPass(configPath, workingDirectory, true);
+      if (messages.length >= previousCount) {
+        break;
+      }
     }
-    return output.diagnostics.map((diagnostic) => {
-      const span = diagnostic.labels?.[0]?.span;
-      return {
-        filePath: path.resolve(workingDirectory, diagnostic.filename),
-        line: span?.line || 0,
-        column: span?.column || 0,
-        rule: getRuleName(diagnostic.code),
-        message: diagnostic.help ? `${diagnostic.message} (${diagnostic.help})` : diagnostic.message,
-        severity: diagnostic.severity === 'error' ? 'error' : 'warning',
-      };
-    });
+    return messages;
   } finally {
     fs.rmSync(configPath, { force: true });
   }

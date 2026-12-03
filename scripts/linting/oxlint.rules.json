@@ -61,9 +61,7 @@
     "no-global-assign": "error",
     "no-import-assign": "error",
     "no-invalid-regexp": "error",
-    "no-irregular-whitespace": "error",
     "no-loss-of-precision": "error",
-    "no-misleading-character-class": "error",
     "no-new-native-nonconstructor": "error",
     "no-nonoctal-decimal-escape": "error",
     "no-obj-calls": "error",
@@ -259,7 +257,6 @@
     "jsx-a11y/role-supports-aria-props": "error",
     "jsx-a11y/scope": "error",
     "jsx-a11y/tabindex-no-positive": "error",
-    "import/no-duplicates": "error",
     "@stylistic/arrow-parens": [
       "error",
       "always",
@@ -923,7 +920,7 @@
       "element"
     ],
     "react/button-has-type": "error",
-    "react/function-component-definition": [
+    "react-js/function-component-definition": [
       "error",
       {
         "namedComponents": [
@@ -984,7 +981,146 @@
           "variables": "off"
         }
       }
-    ]
+    ],
+    "eslint-js/camelcase": [
+      "error",
+      {
+        "properties": "never",
+        "ignoreDestructuring": false
+      }
+    ],
+    "eslint-js/consistent-return": "error",
+    "eslint-js/dot-notation": [
+      "error",
+      {
+        "allowKeywords": true
+      }
+    ],
+    "eslint-js/no-irregular-whitespace": "error",
+    "eslint-js/no-misleading-character-class": "error",
+    "eslint-js/no-restricted-exports": [
+      "error",
+      {
+        "restrictedNamedExports": [
+          "default",
+          "then"
+        ]
+      }
+    ],
+    "eslint-js/no-restricted-syntax": [
+      "error",
+      {
+        "selector": "ForInStatement",
+        "message": "for..in loops iterate over the entire prototype chain, which is virtually never what you want. Use Object.{keys,values,entries}, and iterate over the resulting array."
+      },
+      {
+        "selector": "LabeledStatement",
+        "message": "Labels are a form of GOTO; using them makes code confusing and hard to maintain and understand."
+      },
+      {
+        "selector": "WithStatement",
+        "message": "`with` is disallowed in strict mode because it makes code impossible to predict and optimize."
+      }
+    ],
+    "eslint-js/no-undef-init": "error",
+    "eslint-js/no-unreachable-loop": "error",
+    "eslint-js/sort-imports": [
+      "error",
+      {
+        "ignoreCase": true,
+        "ignoreDeclarationSort": true
+      }
+    ],
+    "import-js/export": "error",
+    "import-js/no-duplicates": "error",
+    "import-js/no-extraneous-dependencies": "error",
+    "import-js/no-useless-path-segments": [
+      "error",
+      {
+        "commonjs": true
+      }
+    ],
+    "import-js/order": [
+      "error",
+      {
+        "groups": [
+          "builtin",
+          "external",
+          "internal"
+        ],
+        "alphabetize": {
+          "order": "asc",
+          "caseInsensitive": true
+        },
+        "pathGroups": [
+          {
+            "pattern": "react",
+            "group": "external",
+            "position": "before"
+          },
+          {
+            "pattern": "react-dom",
+            "group": "external",
+            "position": "before"
+          },
+          {
+            "pattern": "@src/**",
+            "group": "internal"
+          }
+        ],
+        "pathGroupsExcludedImportTypes": [
+          "builtin"
+        ],
+        "newlines-between": "always"
+      }
+    ],
+    "react-js/jsx-closing-bracket-location": [
+      "error",
+      "line-aligned"
+    ],
+    "react-js/jsx-closing-tag-location": "error",
+    "react-js/jsx-first-prop-new-line": [
+      "error",
+      "multiline"
+    ],
+    "react-js/jsx-no-bind": [
+      "error",
+      {
+        "ignoreRefs": true,
+        "allowArrowFunctions": true,
+        "allowFunctions": false,
+        "allowBind": false,
+        "ignoreDOMComponents": true
+      }
+    ],
+    "react-js/jsx-one-expression-per-line": [
+      "error",
+      {
+        "allow": "single-child"
+      }
+    ],
+    "react-js/jsx-tag-spacing": [
+      "error",
+      {
+        "beforeClosing": "never"
+      }
+    ],
+    "react-js/jsx-wrap-multilines": [
+      "error",
+      {
+        "declaration": "parens-new-line",
+        "assignment": "parens-new-line",
+        "return": "parens-new-line",
+        "arrow": "parens-new-line",
+        "condition": "parens-new-line",
+        "logical": "parens-new-line",
+        "prop": "parens-new-line"
+      }
+    ],
+    "react-js/no-deprecated": "error",
+    "react-js/no-invalid-html-attribute": "error",
+    "react-js/no-unused-prop-types": "error",
+    "react-js/require-render-return": "error"
   },
   "overrides": [
     {
@@ -1023,7 +1159,8 @@
         "react/jsx-props-no-spreading": "off",
         "react/no-array-index-key": "off",
         "no-alert": "off",
-        "no-console": "off"
+        "no-console": "off",
+        "import-js/no-extraneous-dependencies": "off"
       }
     }
   ]
