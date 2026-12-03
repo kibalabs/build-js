@@ -6,8 +6,7 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 
 // NOTE(krishan711): typescript 7 has no stable js compiler api so we run its tsc with a generated tsconfig.
-// It is installed as typescript-7 because typescript-eslint still needs typescript 6 for parsing.
-const getTscPath = () => path.join(path.dirname(require.resolve('typescript-7/package.json')), 'bin', 'tsc');
+const getTscPath = () => path.join(path.dirname(require.resolve('typescript/package.json')), 'bin', 'tsc');
 
 const PATH_COMPILER_OPTIONS = ['outDir', 'rootDir', 'declarationDir', 'baseUrl', 'tsBuildInfoFile'];
 
