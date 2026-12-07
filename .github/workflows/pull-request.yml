@@ -32,6 +32,8 @@ jobs:
           check-name: lint-check
           fail-on-error: false
           path-prefix: ./
+      - name: Run tests
+        run: docker run --name test $DOCKER_IMAGE make test
       # - name: Run type-check
       #   run: |
       #     docker run --name type-check $DOCKER_IMAGE make type-check-ci

@@ -45,7 +45,7 @@ start-prod:
 	@ echo "Not Supported"
 
 test:
-	@ echo "Not Supported"
+	@ node --test tests/
 
 publish:
 	@ npm publish

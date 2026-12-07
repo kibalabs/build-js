@@ -519,7 +519,10 @@
         "before": false
       }
     ],
-    "@stylistic/jsx-closing-bracket-location": "error",
+    "@stylistic/jsx-closing-bracket-location": [
+      "error",
+      "line-aligned"
+    ],
     "@stylistic/jsx-closing-tag-location": "error",
     "@stylistic/jsx-curly-brace-presence": [
       "error",
@@ -533,7 +536,10 @@
       "never"
     ],
     "@stylistic/jsx-equals-spacing": "error",
-    "@stylistic/jsx-first-prop-new-line": "error",
+    "@stylistic/jsx-first-prop-new-line": [
+      "error",
+      "multiline"
+    ],
     "@stylistic/jsx-function-call-newline": [
       "error",
       "multiline"
@@ -982,13 +988,7 @@
         }
       }
     ],
-    "eslint-js/camelcase": [
-      "error",
-      {
-        "properties": "never",
-        "ignoreDestructuring": false
-      }
-    ],
+    "eslint-js/camelcase": "error",
     "eslint-js/consistent-return": "error",
     "no-irregular-whitespace": "error",
     "no-misleading-character-class": "error",
@@ -1001,73 +1001,7 @@
     ],
     "import/no-duplicates": "error",
     "import-js/no-extraneous-dependencies": "error",
-    "import-js/order": [
-      "error",
-      {
-        "groups": [
-          "builtin",
-          "external",
-          "internal"
-        ],
-        "alphabetize": {
-          "order": "asc",
-          "caseInsensitive": true
-        },
-        "pathGroups": [
-          {
-            "pattern": "react",
-            "group": "external",
-            "position": "before"
-          },
-          {
-            "pattern": "react-dom",
-            "group": "external",
-            "position": "before"
-          },
-          {
-            "pattern": "@src/**",
-            "group": "internal"
-          }
-        ],
-        "pathGroupsExcludedImportTypes": [
-          "builtin"
-        ],
-        "newlines-between": "always"
-      }
-    ],
-    "react-js/jsx-closing-bracket-location": [
-      "error",
-      "line-aligned"
-    ],
-    "react-js/jsx-closing-tag-location": "error",
-    "react-js/jsx-first-prop-new-line": [
-      "error",
-      "multiline"
-    ],
-    "react-js/jsx-one-expression-per-line": [
-      "error",
-      {
-        "allow": "single-child"
-      }
-    ],
-    "react-js/jsx-tag-spacing": [
-      "error",
-      {
-        "beforeClosing": "never"
-      }
-    ],
-    "react-js/jsx-wrap-multilines": [
-      "error",
-      {
-        "declaration": "parens-new-line",
-        "assignment": "parens-new-line",
-        "return": "parens-new-line",
-        "arrow": "parens-new-line",
-        "condition": "parens-new-line",
-        "logical": "parens-new-line",
-        "prop": "parens-new-line"
-      }
-    ],
+    "import-js/order": "error",
     "react-js/no-unused-prop-types": "error"
   },
   "overrides": [
