@@ -9,4 +9,4 @@ const params = program
   .parse(process.argv)
   .opts();
 
-buildModuleRolldown(params);
+await buildModuleRolldown(params);

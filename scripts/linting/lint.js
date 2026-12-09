@@ -8,10 +8,12 @@ import stylelint from 'stylelint';
 
 import { buildOxlintConfig } from './oxlint.config.js';
 import { buildStylelintConfig } from './stylelint.config.js';
+import { buildTsConfig } from '../typing/ts.config.js';
 import { buildParams } from '../util.js';
 
 
 const getOxlintPath = () => path.join(path.dirname(fileURLToPath(import.meta.resolve('oxlint/package.json'))), 'bin', 'oxlint');
+const getTsgolintPath = () => path.join(path.dirname(fileURLToPath(import.meta.resolve('oxlint-tsgolint/package.json'))), 'bin', 'tsgolint.js');
 
 // NOTE(krishan711): oxlint reports rules as `plugin(rule)`, e.g. `eslint(no-console)` or `import(no-cycle)`, this matches the names used in the config
 const getRuleName = (code) => {
@@ -23,10 +25,11 @@ const getRuleName = (code) => {
 };
 
 const runOxlintPass = (configPath, workingDirectory, shouldFix) => {
-  const result = spawnSync(process.execPath, [getOxlintPath(), '--config', configPath, '--format', 'json', '--report-unused-disable-directives', ...(shouldFix ? ['--fix'] : []), '.'], {
+  const result = spawnSync(process.execPath, [getOxlintPath(), '--config', configPath, '--type-aware', '--format', 'json', '--report-unused-disable-directives', ...(shouldFix ? ['--fix'] : []), '.'], {
     cwd: workingDirectory,
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
+    env: { ...process.env, OXLINT_TSGOLINT_PATH: getTsgolintPath() },
   });
   let output;
   try {
@@ -47,10 +50,25 @@ const runOxlintPass = (configPath, workingDirectory, shouldFix) => {
   });
 };
 
+// NOTE(krishan711): type-aware rules ignore oxlint's --tsconfig and use the nearest tsconfig.json, so projects without one get the type-check options for the duration of the lint
+const writeTsConfigIfMissing = (workingDirectory) => {
+  const tsConfigPath = path.join(workingDirectory, 'tsconfig.json');
+  const tsConfigText = JSON.stringify({
+    compilerOptions: { ...buildTsConfig().compilerOptions, rootDir: workingDirectory, outDir: path.join(workingDirectory, 'lib'), noEmit: true },
+    exclude: ['node_modules', 'dist', 'build', 'lib'],
+  });
+  if (fs.existsSync(tsConfigPath) && fs.readFileSync(tsConfigPath, 'utf8') !== tsConfigText) {
+    return null;
+  }
+  fs.writeFileSync(tsConfigPath, tsConfigText);
+  return tsConfigPath;
+};
+
 const runOxlint = (params, workingDirectory) => {
   // NOTE(krishan711): the config lives in the project because oxlint resolves ignorePatterns relative to the config file
   const configPath = path.join(workingDirectory, `.oxlintrc.${process.pid}.json`);
   fs.writeFileSync(configPath, JSON.stringify(buildOxlintConfig(params)));
+  const tsConfigPath = writeTsConfigIfMissing(workingDirectory);
   try {
     let messages = runOxlintPass(configPath, workingDirectory, false);
     // NOTE(krishan711): oxlint skips overlapping fixes and doesn't fix problems its own fixes create, so this repeats them like eslint does
@@ -65,6 +83,9 @@ const runOxlint = (params, workingDirectory) => {
     return messages;
   } finally {
     fs.rmSync(configPath, { force: true });
+    if (tsConfigPath) {
+      fs.rmSync(tsConfigPath, { force: true });
+    }
   }
 };
 

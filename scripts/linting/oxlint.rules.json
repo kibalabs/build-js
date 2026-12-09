@@ -903,7 +903,7 @@
     "import/newline-after-import": "error",
     "import/no-absolute-path": "error",
     "import/no-amd": "error",
-    "import/no-cycle": "off",
+    "import/no-cycle": "error",
     "import/no-dynamic-require": "error",
     "import/no-mutable-exports": "error",
     "import/no-self-import": "error",
@@ -962,6 +962,7 @@
       }
     ],
     "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
     "typescript/no-extra-non-null-assertion": "error",
     "typescript/no-misused-new": "error",
     "typescript/no-namespace": "error",

@@ -138,3 +138,28 @@ export function UnusedParam(_props: IUnusedParamProps): React.ReactElement {
     assert.deepEqual(diagnostics, ['a.tsx:10 \'isShown\' PropType is defined but prop is never used']);
   });
 });
+
+describe('lint', () => {
+  it('reports floating promises and import cycles in a project without a tsconfig', () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'kiba-lint-'));
+    try {
+      fs.mkdirSync(path.join(directory, 'src'));
+      fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify({ name: 'fixture' }));
+      fs.writeFileSync(path.join(directory, 'src', 'a.ts'), 'import { getB } from \'./b\';\n\nexport const loadA = async (): Promise<number> => 1;\n\nexport const run = (): void => {\n  loadA();\n  getB();\n};\n');
+      fs.writeFileSync(path.join(directory, 'src', 'b.ts'), 'import { loadA } from \'./a\';\n\nexport const getB = (): Promise<number> => loadA();\n');
+      const runPath = fileURLToPath(new URL('../scripts/linting/run.js', import.meta.url));
+      spawnSync(process.execPath, [runPath, '--skip-stylelint', '--output-file', 'results.json', '--output-file-format', 'json'], { cwd: directory, encoding: 'utf8' });
+      const results = JSON.parse(fs.readFileSync(path.join(directory, 'results.json'), 'utf8'));
+      const findings = results.map((result) => `${path.basename(result.filePath)}:${result.line} ${result.rule}`).sort();
+      assert.deepEqual(findings, [
+        'a.ts:1 import/no-cycle',
+        'a.ts:6 typescript/no-floating-promises',
+        'a.ts:7 typescript/no-floating-promises',
+        'b.ts:1 import/no-cycle',
+      ]);
+      assert.equal(fs.existsSync(path.join(directory, 'tsconfig.json')), false);
+    } finally {
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
+  });
+});
