@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ### Added
 - [MINOR] Added `entries` to module builds for packages with several entries (e.g. subpath exports), e.g. `{ index: './src/index.ts', 'web3/index': './src/web3/index.ts' }` builds `dist/index.js` and `dist/web3/index.js` with the code they share in `dist/chunks/`. Each entry gets a css file with all the styles it uses, apart from the ones already in `dist/index.css` (so `dist/web3/index.css` is used on top of it)
-- [MAJOR] Added type-aware linting (oxlint `--type-aware` with `oxlint-tsgolint`) and the `typescript/no-floating-promises` rule: a promise must be awaited, handled with `.catch`/`.then(_, onRejected)` or explicitly ignored with `void`. Type-aware rules use the project's nearest `tsconfig.json`; projects without one get the type-check compiler options for the duration of the lint
+- [MAJOR] Added type-aware linting (oxlint `--type-aware` with `oxlint-tsgolint`) and the `typescript/no-floating-promises` rule: a promise must be awaited, handled with `.catch`/`.then(_, onRejected)` or explicitly ignored with `void` (`no-void` now allows `void` as a statement for this). Type-aware rules use the project's nearest `tsconfig.json`; projects without one get the type-check compiler options for the duration of the lint
 - [MAJOR] Added `import/no-cycle`, which reports modules that import each other (directly or through other modules). Type-only imports (`import type`) are ignored
 
 ### Changed
