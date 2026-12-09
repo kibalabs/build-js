@@ -11,4 +11,4 @@ const params = program
   .parse(process.argv)
   .opts();
 
-runPublish(params);
+await runPublish(params);

@@ -10,4 +10,4 @@ const params = program
   .parse(process.argv)
   .opts();
 
-buildServer(params);
+await buildServer(params);

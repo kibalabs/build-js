@@ -10,4 +10,4 @@ const params = program
   .parse(process.argv)
   .opts();
 
-buildSsrReactApp(params);
+await buildSsrReactApp(params);

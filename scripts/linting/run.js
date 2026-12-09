@@ -13,4 +13,4 @@ const params = program
   .parse(process.argv)
   .opts();
 
-runLinting(params);
+await runLinting(params);

@@ -11,4 +11,4 @@ const params = program
   .parse(process.argv)
   .opts();
 
-runTyping(params);
+await runTyping(params);
