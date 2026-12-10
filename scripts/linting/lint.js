@@ -1,9 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { styleText } from 'node:util';
 
-import chalk from 'chalk';
 import stylelint from 'stylelint';
 
 import { buildOxlintConfig } from './oxlint.config.js';
@@ -69,6 +70,19 @@ const runOxlint = (params, workingDirectory) => {
   const configPath = path.join(workingDirectory, `.oxlintrc.${process.pid}.json`);
   fs.writeFileSync(configPath, JSON.stringify(buildOxlintConfig(params)));
   const tsConfigPath = writeTsConfigIfMissing(workingDirectory);
+  const removeTemporaryFiles = () => {
+    fs.rmSync(configPath, { force: true });
+    if (tsConfigPath) {
+      fs.rmSync(tsConfigPath, { force: true });
+    }
+  };
+  // NOTE(krishan711): without a handler node dies on ctrl-c straight away (even inside spawnSync) and leaves these files in the project
+  const onSignal = (signal) => {
+    removeTemporaryFiles();
+    process.exit(128 + os.constants.signals[signal]);
+  };
+  process.once('SIGINT', onSignal);
+  process.once('SIGTERM', onSignal);
   try {
     let messages = runOxlintPass(configPath, workingDirectory, false);
     // NOTE(krishan711): oxlint skips overlapping fixes and doesn't fix problems its own fixes create, so this repeats them like eslint does
@@ -82,10 +96,7 @@ const runOxlint = (params, workingDirectory) => {
     }
     return messages;
   } finally {
-    fs.rmSync(configPath, { force: true });
-    if (tsConfigPath) {
-      fs.rmSync(tsConfigPath, { force: true });
-    }
+    removeTemporaryFiles();
   }
 };
 
@@ -176,11 +187,11 @@ const buildAnnotation = (message) => {
 const getSummary = (errorCount, warningCount) => {
   let summary = '';
   if (errorCount) {
-    summary += chalk.red(`${errorCount} errors`);
+    summary += styleText('red', `${errorCount} errors`);
   }
   if (warningCount) {
     summary = summary ? `${summary} and ` : '';
-    summary += chalk.yellow(`${warningCount} warnings`);
+    summary += styleText('yellow', `${warningCount} warnings`);
   }
   return summary;
 };
@@ -194,9 +205,8 @@ const formatMessages = (label, messages) => {
   let totalWarningCount = 0;
   let output = Object.entries(fileMessagesMap).reduce((accumulatedValue, [filePath, fileMessages]) => {
     const lines = fileMessages.map((message) => {
-      const color = message.severity === 'error' ? chalk.red : chalk.yellow;
-      const location = chalk.grey(`${filePath}:${message.line}:${message.column}`);
-      return `${location} [${color(message.rule)}] ${message.message}`;
+      const location = styleText('gray', `${filePath}:${message.line}:${message.column}`);
+      return `${location} [${styleText(message.severity === 'error' ? 'red' : 'yellow', message.rule)}] ${message.message}`;
     });
     const errorCount = fileMessages.filter((message) => message.severity === 'error').length;
     totalErrorCount += errorCount;
@@ -204,6 +214,6 @@ const formatMessages = (label, messages) => {
     totalWarningCount += warningCount;
     return `${accumulatedValue}\n${getSummary(errorCount, warningCount)} in ${filePath}\n${lines.join('\n')}\n`;
   }, '');
-  output += (totalErrorCount || totalWarningCount) ? `\n${chalk.blue(`[${label}]`)} Failed due to ${getSummary(totalErrorCount, totalWarningCount)}. Some may be fixable with --fix (${chalk.bold('make lint-fix')} if in a @kibalabs formatted repo).` : chalk.green(`[${label}] Passed.`);
+  output += (totalErrorCount || totalWarningCount) ? `\n${styleText('blue', `[${label}]`)} Failed due to ${getSummary(totalErrorCount, totalWarningCount)}. Some may be fixable with --fix (${styleText('bold', 'make lint-fix')} if in a @kibalabs formatted repo).` : styleText('green', `[${label}] Passed.`);
   return output;
 };

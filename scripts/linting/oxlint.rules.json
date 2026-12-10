@@ -3,19 +3,18 @@
     "typescript",
     "react",
     "jsx-a11y",
-    "import"
+    "import",
+    "unicorn",
+    "oxc",
+    "promise"
   ],
   "categories": {
     "correctness": "off"
   },
   "env": {
     "builtin": true,
-    "es2018": true,
     "browser": true,
     "node": true
-  },
-  "globals": {
-    "myCustomGlobal": "readonly"
   },
   "ignorePatterns": [
     "**/node_modules/**/*",
@@ -25,8 +24,6 @@
     "**/public/**/*",
     "**/*.mjs",
     "**/*.cjs",
-    "**/*.mts",
-    "**/*.cts",
     "**/*.astro",
     "**/*.vue",
     "**/*.svelte"
@@ -1008,7 +1005,47 @@
     "import/no-duplicates": "error",
     "import-js/no-extraneous-dependencies": "error",
     "import-js/order": "error",
-    "react-js/no-unused-prop-types": "error"
+    "react-js/no-unused-prop-types": "error",
+    "oxc/bad-comparison-sequence": "error",
+    "oxc/const-comparisons": "error",
+    "oxc/double-comparisons": "error",
+    "oxc/missing-throw": "error",
+    "oxc/uninvoked-array-callback": "error",
+    "oxc/bad-min-max-func": "error",
+    "oxc/number-arg-out-of-range": "error",
+    "oxc/erasing-op": "error",
+    "oxc/only-used-in-recursion": "error",
+    "promise/no-callback-in-promise": "error",
+    "promise/valid-params": "error",
+    "promise/no-new-statics": "error",
+    "promise/no-multiple-resolved": "error",
+    "unicorn/no-await-in-promise-methods": "error",
+    "unicorn/no-single-promise-in-promise-methods": "error",
+    "unicorn/no-invalid-remove-event-listener": "error",
+    "unicorn/no-invalid-fetch-options": "error",
+    "unicorn/no-thenable": "error",
+    "unicorn/no-unnecessary-await": "error",
+    "unicorn/no-useless-spread": "error",
+    "unicorn/no-useless-length-check": "error",
+    "typescript/no-for-in-array": "error",
+    "typescript/no-implied-eval": "error",
+    "typescript/no-meaningless-void-operator": "error",
+    "typescript/require-array-sort-compare": "error",
+    "typescript/no-unsafe-unary-minus": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/only-throw-error": "error",
+    "jsx-a11y/anchor-is-valid": "error",
+    "jsx-a11y/no-aria-hidden-on-focusable": "error",
+    "preserve-caught-error": "error",
+    "no-unmodified-loop-condition": "error",
+    "no-unreachable-loop": "error",
+    "no-unassigned-vars": "error",
+    "no-useless-assignment": "error",
+    "react/void-use-memo": "error",
+    "typescript/await-thenable": "error",
+    "typescript/no-duplicate-type-constituents": "error",
+    "typescript/no-misused-spread": "error",
+    "unicorn/no-empty-file": "error"
   },
   "overrides": [
     {
@@ -1040,6 +1077,7 @@
     {
       "files": [
         "**/*.stories.tsx",
+        "**/*.stories.ts",
         "**/*.stories.jsx",
         ".storybook/**/*"
       ],

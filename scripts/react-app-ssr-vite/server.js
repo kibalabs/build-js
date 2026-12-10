@@ -19,7 +19,7 @@ const clientDirectory = path.join(__dirname, '_client');
 const ssrDirectory = path.join(__dirname, '_ssr');
 const app = (await import(path.join(ssrDirectory, 'assets/app.js')));
 const appData = (await import(path.join(ssrDirectory, 'appData.json'), { with: { type: 'json' } })).default;
-const htmlTemplate = await fs.readFileSync(path.join(clientDirectory, 'index.html'), 'utf-8');
+const htmlTemplate = fs.readFileSync(path.join(clientDirectory, 'index.html'), 'utf-8');
 export const createAppServer = () => {
   const server = express();
   server.disable('x-powered-by');

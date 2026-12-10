@@ -9,7 +9,7 @@ const packageJsonCache = new Map();
 
 const readPackageJson = (filePath) => {
   if (!packageJsonCache.has(filePath)) {
-    let packageJson = null;
+    let packageJson;
     try {
       packageJson = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     } catch {

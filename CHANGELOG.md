@@ -8,10 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ## [Unreleased]
 
 ### Added
+- [MINOR] Added lint rules that catch bugs and have no hits in our repos: `oxc/bad-comparison-sequence`, `oxc/const-comparisons`, `oxc/double-comparisons`, `oxc/missing-throw`, `oxc/uninvoked-array-callback`, `oxc/bad-min-max-func`, `oxc/number-arg-out-of-range`, `oxc/erasing-op`, `oxc/only-used-in-recursion`, `promise/no-callback-in-promise`, `promise/valid-params`, `promise/no-new-statics`, `promise/no-multiple-resolved`, `unicorn/no-await-in-promise-methods`, `unicorn/no-single-promise-in-promise-methods`, `unicorn/no-invalid-remove-event-listener`, `unicorn/no-invalid-fetch-options`, `unicorn/no-thenable`, `unicorn/no-unnecessary-await`, `unicorn/no-useless-spread`, `unicorn/no-useless-length-check`, `typescript/no-for-in-array`, `typescript/no-implied-eval`, `typescript/no-meaningless-void-operator`, `typescript/require-array-sort-compare`, `typescript/no-unsafe-unary-minus`, `typescript/switch-exhaustiveness-check`, `typescript/only-throw-error`, `jsx-a11y/anchor-is-valid`, `jsx-a11y/no-aria-hidden-on-focusable`, `preserve-caught-error`, `no-unmodified-loop-condition`, `no-unreachable-loop` and `no-unassigned-vars`
+- [MINOR] Added lint rules that find a few problems in our repos, to fix when updating: `no-useless-assignment` (a value that's overwritten before it's read), `react/void-use-memo` (a `useMemo` whose result isn't used), `typescript/await-thenable` (awaiting something that isn't a promise), `typescript/no-duplicate-type-constituents` (e.g. `'h1' | 'h1'`), `typescript/no-misused-spread` (spreading a class instance loses its prototype) and `unicorn/no-empty-file`
 
 ### Changed
+- [MINOR] Changed linting to also lint `.mts` and `.cts` files, and to treat `*.stories.ts` like the other stories files
+- [MINOR] Changed Stylelint to allow consecutive fallbacks with different values (e.g. `height: 100vh; height: 100dvh`) and the `@while` and `@debug` SCSS at-rules
+- [PATCH] Fixed `lint` leaving its `.oxlintrc.<pid>.json` and `tsconfig.json` in the project when interrupted (e.g. ctrl-c)
+- [PATCH] Fixed the README's Node version, the description of `KRT_` variables (read at build time) and how type declarations are named with `entries`
 
 ### Removed
+- [MINOR] Removed the `analyzeBundle`, `polyfill`, `polyfillTargets` and `shouldAliasModules` options from app and server builds, nothing used them
+- [MINOR] Removed the unused `scripts/module/build.js`, `scripts/common/platformUtil.js` and `isExternalPackageRequest`
+- [MINOR] Removed the leftover `myCustomGlobal` global and `es2018` env from the lint config
+- [MINOR] Removed the `glob` and `chalk` dependencies (replaced by node's `fs.globSync` and `util.styleText`), which also removes the only `npm audit` advisory
 
 ## [0.15.0] - 2026-12-10
 

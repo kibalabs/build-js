@@ -65,7 +65,7 @@ export const buildStaticReactApp = async (inputParams = {}) => {
   }));
   const app = (await import(path.join(ssrDirectory, 'assets/app.js')));
   const appData = { name, port: params.port, defaultSeoTags: params.seoTags };
-  const htmlTemplate = await fs.readFileSync(path.join(clientDirectory, 'index.html'), 'utf-8');
+  const htmlTemplate = fs.readFileSync(path.join(clientDirectory, 'index.html'), 'utf-8');
   // NOTE(krishan711): if this could be done in an parallel way it would be faster!
   params.pages.forEach(async (page) => {
     console.log(`Rendering page ${page.path} to ${page.filename}`);

@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { sync } from 'glob';
 import { rolldown, watch } from 'rolldown';
 
 import { buildModuleRolldownConfig } from './module.config.js';
@@ -19,7 +18,7 @@ const getEntryFilePaths = (params) => {
   const fileNamePattern = indicesOnly ? 'index' : '*';
   const topDirectoryOnly = !params.recursive;
   const directoryPattern = topDirectoryOnly ? '*' : '**';
-  return sync(`./${params.multiEntry}/${directoryPattern}/${fileNamePattern}.{js,jsx,ts,tsx}`)
+  return fs.globSync(`./${params.multiEntry}/${directoryPattern}/${fileNamePattern}.{js,jsx,ts,tsx}`)
     .sort()
     .map((filePath) => path.resolve(process.cwd(), filePath));
 };
