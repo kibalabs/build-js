@@ -1045,7 +1045,8 @@
     "typescript/await-thenable": "error",
     "typescript/no-duplicate-type-constituents": "error",
     "typescript/no-misused-spread": "error",
-    "unicorn/no-empty-file": "error"
+    "unicorn/no-empty-file": "error",
+    "typescript/no-misused-promises": "error"
   },
   "overrides": [
     {

@@ -6,7 +6,7 @@ export const generateTypeDeclarationsPlugin = ({
   outputDirectory,
   compilerOptions = {},
 }) => {
-  const tsConfig = buildTsConfig({});
+  const tsConfig = buildTsConfig();
   return {
     name: 'generate-type-declarations',
     buildStart() {

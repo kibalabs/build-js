@@ -43,6 +43,17 @@ export default (config) => {
 - Libraries: `entries`, `rolldownConfigModifier`.
 - Linting: `oxlintConfigOverride` (`{ rules, ignorePatterns, overrides }`, in oxlint's config format), `stylelintConfigModifier`.
 
+## tsconfig
+
+`type-check`, type declarations and type-aware lint rules use the compiler options in `scripts/typing/tsconfig.base.json`. Extend it so editors use the same settings:
+
+```json
+{
+  "extends": "@kibalabs/build/scripts/typing/tsconfig.base.json",
+  "include": ["src"]
+}
+```
+
 ## Libraries with several entries
 
 For subpath exports (e.g. `@kibalabs/core/web3`), map output names to source files:
