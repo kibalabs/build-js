@@ -15,7 +15,7 @@ const defaultParams = {
 
 export const runTyping = async (inputParams = {}) => {
   const params = await buildParams(defaultParams, inputParams);
-  const tsConfig = buildTsConfig(params);
+  const tsConfig = buildTsConfig();
   const files = fs.globSync(path.join(params.directory || './src', '**', '*.{ts,tsx}'));
   const filteredFiles = files.filter((file) => !file.includes('node_modules'));
   const allDiagnostics = runTsc(filteredFiles, {

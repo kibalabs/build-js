@@ -1,39 +1,14 @@
-import { removeUndefinedProperties } from '../util.js';
+import fs from 'node:fs';
 
-const defaultParams = {
-};
+const baseTsConfig = JSON.parse(fs.readFileSync(new URL('./tsconfig.base.json', import.meta.url), 'utf8'));
 
-export const buildTsConfig = (inputParams = {}) => {
-  // eslint-disable-next-line no-unused-vars
-  const params = { ...defaultParams, ...removeUndefinedProperties(inputParams) };
+export const buildTsConfig = () => {
   return {
     compilerOptions: {
-      target: 'ES2023',
-      jsx: 'react-jsx',
+      ...baseTsConfig.compilerOptions,
       declaration: true,
       declarationMap: true,
       outDir: 'lib',
-      strict: true,
-      noImplicitAny: true,
-      strictNullChecks: true,
-      strictFunctionTypes: true,
-      strictPropertyInitialization: true,
-      noImplicitThis: true,
-      alwaysStrict: true,
-      skipLibCheck: true,
-      noUnusedLocals: false,
-      noUnusedParameters: false,
-      noImplicitReturns: true,
-      noFallthroughCasesInSwitch: true,
-      allowUnreachableCode: false,
-      isolatedModules: true,
-      allowSyntheticDefaultImports: true,
-      esModuleInterop: true,
-      resolveJsonModule: true,
-      module: 'preserve',
-      moduleResolution: 'bundler',
-      types: [],
-      noUncheckedSideEffectImports: false,
     },
   };
 };
