@@ -1039,7 +1039,13 @@
     "preserve-caught-error": "error",
     "no-unmodified-loop-condition": "error",
     "no-unreachable-loop": "error",
-    "no-unassigned-vars": "error"
+    "no-unassigned-vars": "error",
+    "no-useless-assignment": "error",
+    "react/void-use-memo": "error",
+    "typescript/await-thenable": "error",
+    "typescript/no-duplicate-type-constituents": "error",
+    "typescript/no-misused-spread": "error",
+    "unicorn/no-empty-file": "error"
   },
   "overrides": [
     {

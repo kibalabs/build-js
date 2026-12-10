@@ -24,7 +24,7 @@ export const runTyping = async (inputParams = {}) => {
   });
   console.log(new PrettyFormatter().format(allDiagnostics));
   if (params.outputFile) {
-    let formatter = null;
+    let formatter;
     const fileFormat = params.outputFileFormat || 'pretty';
     if (fileFormat === 'annotations') {
       formatter = new GitHubAnnotationsFormatter();

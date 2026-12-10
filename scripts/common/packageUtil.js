@@ -16,7 +16,7 @@ export const isExternalModuleRequest = (externalModules, request) => {
 
 export const getNodeModules = (nodeModulesDirectory) => {
   const moduleNames = fs.readdirSync(nodeModulesDirectory);
-  const resolvedModules = moduleNames.map((moduleName) => {
+  return moduleNames.flatMap((moduleName) => {
     if (moduleName.startsWith('@')) {
       return fs.readdirSync(path.join(nodeModulesDirectory, moduleName)).map((innerModuleName) => {
         return path.join(moduleName, innerModuleName);
@@ -24,8 +24,4 @@ export const getNodeModules = (nodeModulesDirectory) => {
     }
     return moduleName;
   });
-  const allModules = resolvedModules.reduce((previousValue, currentValue) => {
-    return previousValue.concat(currentValue);
-  }, []);
-  return allModules;
 };
