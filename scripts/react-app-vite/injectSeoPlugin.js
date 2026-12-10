@@ -26,6 +26,8 @@ export const injectSeoPlugin = ({
         tags: tags.map((tag) => ({
           tag: tag.tagName,
           attrs: tag.attributes,
+          // NOTE(krishan711): after the template's tags so <meta charset> stays within the first 1024 bytes
+          injectTo: 'head',
         })),
       };
     },

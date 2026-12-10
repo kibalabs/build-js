@@ -90,10 +90,12 @@ const runOxlint = (params, workingDirectory) => {
 };
 
 const runStylelint = async (params, workingDirectory) => {
+  // NOTE(krishan711): with --directory the styles are under that directory, otherwise under the project's src
+  const stylesDirectory = params.directory ? workingDirectory : path.join(workingDirectory, 'src');
   const stylelintResult = await stylelint.lint({
     files: [
-      `${workingDirectory}/src/**/*.css`,
-      `${workingDirectory}/src/**/*.scss`,
+      `${stylesDirectory}/**/*.css`,
+      `${stylesDirectory}/**/*.scss`,
     ],
     config: buildStylelintConfig(params),
     fix: !!params.fix,
@@ -149,6 +151,10 @@ export const runLinting = async (inputParams = {}) => {
     }
     console.log(`Saving lint results to ${params.outputFile}`);
     fs.writeFileSync(params.outputFile, resultText);
+  }
+  // NOTE(krishan711): CI writes an output file and decides pass/fail from its annotations, so it needs exit 0 to upload them
+  if (!params.outputFile && [...oxlintMessages, ...(stylelintMessages || [])].some((message) => message.severity === 'error')) {
+    process.exitCode = 1;
   }
 };
 

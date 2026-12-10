@@ -39,10 +39,10 @@ export const runTyping = async (inputParams = {}) => {
     console.log(`Saving lint results to ${params.outputFile}`);
     fs.writeFileSync(params.outputFile, formatter.format(allDiagnostics));
   }
-
-  // const exitCode = emitResult.emitSkipped ? 1 : 0;
-  // console.log(`Process exiting with code '${exitCode}'.`);
-  // process.exit(exitCode);
+  // NOTE(krishan711): CI writes an output file and decides pass/fail from its annotations, so it needs exit 0 to upload them
+  if (!params.outputFile && allDiagnostics.some((diagnostic) => diagnostic.category === 'error')) {
+    process.exitCode = 1;
+  }
 };
 
 export class GitHubAnnotationsFormatter {
@@ -50,6 +50,13 @@ export class GitHubAnnotationsFormatter {
     const annotations = [];
     typingDiagnostics.forEach((diagnostic) => {
       if (!diagnostic.filePath) {
+        annotations.push({
+          path: 'package.json',
+          start_line: 1,
+          end_line: 1,
+          message: diagnostic.messageLines.join('\n'),
+          annotation_level: diagnostic.category === 'error' ? 'failure' : 'warning',
+        });
         return;
       }
       annotations.push({

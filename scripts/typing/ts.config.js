@@ -8,7 +8,7 @@ export const buildTsConfig = (inputParams = {}) => {
   const params = { ...defaultParams, ...removeUndefinedProperties(inputParams) };
   return {
     compilerOptions: {
-      target: 'ES2020',
+      target: 'ES2023',
       jsx: 'react-jsx',
       declaration: true,
       declarationMap: true,
@@ -23,15 +23,16 @@ export const buildTsConfig = (inputParams = {}) => {
       skipLibCheck: true,
       noUnusedLocals: false,
       noUnusedParameters: false,
-      noImplicitReturns: false,
-      noFallthroughCasesInSwitch: false,
+      noImplicitReturns: true,
+      noFallthroughCasesInSwitch: true,
+      allowUnreachableCode: false,
+      isolatedModules: true,
       allowSyntheticDefaultImports: true,
       esModuleInterop: true,
       resolveJsonModule: true,
       module: 'preserve',
       moduleResolution: 'bundler',
-      // NOTE(krishan711): typescript 6+ defaults these to [] and true, keep the typescript 5 behaviour
-      types: ['*'],
+      types: [],
       noUncheckedSideEffectImports: false,
     },
   };
