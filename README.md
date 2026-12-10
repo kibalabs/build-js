@@ -15,13 +15,15 @@ Requires Node 22.12+.
 | Command | Does |
 | --- | --- |
 | `build-react-app-vite` | Builds a React app from `src/index.tsx` into `dist/` (`--start` runs the dev server) |
-| `build-module-rolldown` | Builds a library from `src/index.ts` into `dist/` with type declarations and css |
+| `build-module-rolldown` | Builds a library from `src/index.ts` into `dist/` with type declarations and css (`--start` rebuilds on changes) |
 | `build-server` | Builds a Node server from `src/index.ts` into `dist/` |
 | `lint` | Oxlint and Stylelint (`--fix` to fix) |
 | `type-check` | Type-checks `src/` |
 | `kiba-publish` | Publishes to npm (`--next` for a prerelease) |
 
 Production builds need `NODE_ENV=production`.
+
+`lint` and `type-check` exit with 1 when they find errors. With `--output-file` (for CI) they write the results there and exit with 0, so the CI step that uploads the annotations still runs and decides the result.
 
 ## Configuration
 

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { sync } from 'glob';
-import { rolldown } from 'rolldown';
+import { rolldown, watch } from 'rolldown';
 
 import { buildModuleRolldownConfig } from './module.config.js';
 import { buildParams } from '../util.js';
@@ -63,12 +63,9 @@ export const buildModuleRolldown = async (inputParams = {}) => {
     outputDirectory: path.join(process.cwd(), './dist'),
     typescriptDeclarationCompilerOptions: undefined,
   };
-  const params = await buildParams(defaultParams, inputParams, false);
+  const params = await buildParams(defaultParams, inputParams);
   if (params.webpackConfigModifier) {
     console.warn('Ignoring webpackConfigModifier for Rolldown builds. Migrate this customization to rolldownConfigModifier.');
-  }
-  if (params.start) {
-    console.warn('Rolldown module watch mode is not implemented yet. Running a one-off build instead.');
   }
   if (params.entries && params.multiEntry) {
     throw new Error('entries and multiEntry cannot be used together');
@@ -90,6 +87,19 @@ export const buildModuleRolldown = async (inputParams = {}) => {
   const outputDirectory = path.resolve(params.outputDirectory);
   if (outputDirectory.startsWith(`${process.cwd()}${path.sep}`)) {
     fs.rmSync(outputDirectory, { recursive: true, force: true });
+  }
+  if (params.start) {
+    const watcher = watch({ ...inputOptions, output });
+    watcher.on('event', async (event) => {
+      if (event.code === 'BUNDLE_END') {
+        console.log(`Built ${event.output.join(', ')} in ${event.duration}ms`);
+        await event.result.close();
+      } else if (event.code === 'ERROR') {
+        console.error(event.error);
+        await event.result.close();
+      }
+    });
+    return;
   }
   const bundle = await rolldown(inputOptions);
   await bundle.write(output);
