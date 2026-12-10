@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ## [Unreleased]
 
 ### Added
+
+### Changed
+
+### Removed
+
+## [0.15.2] - 2026-12-10
+
+### Added
 - [MINOR] Added `scripts/typing/tsconfig.base.json` with the compiler options used by `type-check`, type declarations and type-aware lint rules. Projects extend it in their `tsconfig.json` (`"extends": "@kibalabs/build/scripts/typing/tsconfig.base.json"`) so editors use the same settings
 - [MINOR] Added the `typescript/no-misused-promises` lint rule (a promise-returning function passed where a void-returning callback is expected, e.g. `onClicked={asyncFunction}`)
 
