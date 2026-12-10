@@ -1,8 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-
-import chalk from 'chalk';
-import { glob } from 'glob';
+import { styleText } from 'node:util';
 
 import { buildTsConfig } from './ts.config.js';
 import { runTsc } from './tsc.js';
@@ -18,9 +16,8 @@ const defaultParams = {
 export const runTyping = async (inputParams = {}) => {
   const params = await buildParams(defaultParams, inputParams);
   const tsConfig = buildTsConfig(params);
-  // NOTE(krishan711): I couldn't find a way to filter node_modules in the glob (filtering needed for lerna repos)
-  const files = glob.sync(path.join(params.directory || './src', '**', '*.{ts,tsx}'));
-  const filteredFiles = files.filter((file) => !file.includes('/node_modules/'));
+  const files = fs.globSync(path.join(params.directory || './src', '**', '*.{ts,tsx}'));
+  const filteredFiles = files.filter((file) => !file.includes('node_modules'));
   const allDiagnostics = runTsc(filteredFiles, {
     ...tsConfig.compilerOptions,
     noEmit: true,
@@ -77,11 +74,11 @@ export class PrettyFormatter {
   getSummary(errorCount, warningCount) {
     let summary = '';
     if (errorCount) {
-      summary += chalk.red(`${errorCount} errors`);
+      summary += styleText('red', `${errorCount} errors`);
     }
     if (warningCount) {
       summary = summary ? `${summary} and ` : '';
-      summary += chalk.yellow(`${warningCount} warnings`);
+      summary += styleText('yellow', `${warningCount} warnings`);
     }
     return summary;
   }
@@ -102,8 +99,7 @@ export class PrettyFormatter {
     let totalWarningCount = 0;
     let output = Object.keys(fileMessageMap).reduce((accumulatedValue, filePath) => {
       const fileMessages = fileMessageMap[filePath].reduce((innerAccumulatedValue, message) => {
-        // const color = message.severity === 'error' ? chalk.red : chalk.yellow;
-        const location = chalk.grey(`${message.filePath}:${message.line}:${message.column}`);
+        const location = styleText('gray', `${message.filePath}:${message.line}:${message.column}`);
         innerAccumulatedValue.push(`${location} ${message.message}`);
         return innerAccumulatedValue;
       }, []);
@@ -113,7 +109,7 @@ export class PrettyFormatter {
       totalWarningCount += warningCount;
       return `${accumulatedValue}\n${this.getSummary(errorCount, warningCount)} in ${filePath}\n${fileMessages.join('\n')}\n`;
     }, '');
-    output += (totalErrorCount || totalWarningCount) ? `\nFailed due to ${this.getSummary(totalErrorCount, totalWarningCount)}.` : chalk.green('Passed.');
+    output += (totalErrorCount || totalWarningCount) ? `\nFailed due to ${this.getSummary(totalErrorCount, totalWarningCount)}.` : styleText('green', 'Passed.');
     return output;
   }
 }

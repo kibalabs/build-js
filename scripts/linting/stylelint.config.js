@@ -7,7 +7,9 @@ export const buildStylelintConfig = (params = {}) => {
       // Standard SCSS rules
       'block-no-empty': true,
       'color-no-invalid-hex': true,
-      'declaration-block-no-duplicate-properties': true,
+      'declaration-block-no-duplicate-properties': [true, {
+        ignore: ['consecutive-duplicates-with-different-values'],
+      }],
       'declaration-block-no-shorthand-property-overrides': true,
       'font-family-no-duplicate-names': true,
       'function-calc-no-unspaced-operator': true,
@@ -43,7 +45,7 @@ export const buildStylelintConfig = (params = {}) => {
       'hue-degree-notation': null,
       // SCSS specific - allow @use, @forward, @layer
       'at-rule-no-unknown': [true, {
-        ignoreAtRules: ['use', 'forward', 'layer', 'include', 'mixin', 'if', 'else', 'each', 'for', 'function', 'return', 'warn', 'error', 'at-root', 'extend'],
+        ignoreAtRules: ['use', 'forward', 'layer', 'include', 'mixin', 'if', 'else', 'each', 'for', 'while', 'function', 'return', 'debug', 'warn', 'error', 'at-root', 'extend'],
       }],
     },
   };

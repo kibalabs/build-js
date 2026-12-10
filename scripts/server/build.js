@@ -50,8 +50,6 @@ export const buildServer = async (inputParams = {}) => {
     start: false,
     rolldownConfigModifier: undefined,
     webpackConfigModifier: undefined,
-    analyzeBundle: false,
-    shouldAliasModules: true,
     packageFilePath: path.join(process.cwd(), './package.json'),
     entryFilePath: path.join(process.cwd(), './src/index.ts'),
     outputDirectory: path.join(process.cwd(), './dist'),
@@ -59,9 +57,6 @@ export const buildServer = async (inputParams = {}) => {
   const params = await buildParams(defaultParams, inputParams, false);
   if (params.webpackConfigModifier) {
     console.warn('Ignoring webpackConfigModifier for Rolldown builds. Migrate this customization to rolldownConfigModifier.');
-  }
-  if (params.analyzeBundle) {
-    console.warn('Rolldown server bundle analysis is not implemented yet. Running a normal build instead.');
   }
   if (params.start) {
     console.warn('Rolldown server watch mode is not implemented yet. Running a one-off build instead.');

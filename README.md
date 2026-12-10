@@ -8,7 +8,7 @@ Kiba Labs' opinionated tooling to build, lint, type-check and publish TypeScript
 npm install --save-dev @kibalabs/build
 ```
 
-Requires Node 22.12+.
+Requires Node 22.22.2+, 24.15+ or 26+.
 
 ## Commands
 
@@ -39,7 +39,7 @@ export default (config) => {
 };
 ```
 
-- Apps: `title`, `seoTags` (`MetaTag`/`Tag` from `@kibalabs/build/scripts/react-app-vite/injectSeoPlugin.js`), `viteConfigModifier`, `analyzeBundle`. Environment variables starting with `KRT_` are set on `window` at runtime.
+- Apps: `title`, `seoTags` (`MetaTag`/`Tag` from `@kibalabs/build/scripts/react-app-vite/injectSeoPlugin.js`), `viteConfigModifier`. Environment variables starting with `KRT_` are read at build time and set on `window` by an inline script in `index.html`.
 - Libraries: `entries`, `rolldownConfigModifier`.
 - Linting: `oxlintConfigOverride` (`{ rules, ignorePatterns, overrides }`, in oxlint's config format), `stylelintConfigModifier`.
 
@@ -55,6 +55,8 @@ newConfig.entries = {
 ```
 
 This builds `dist/index.js` and `dist/web3/index.js` with their type declarations, and shared code in `dist/chunks/`. Each entry's css has all the styles it uses (including lazily loaded code's), minus the ones already in `dist/index.css`, so it's used on top of it.
+
+Type declarations follow the source paths relative to the entries' common directory (e.g. `src/web3/index.ts` → `dist/web3/index.d.ts`), not the output names, so keep output names matching the source paths.
 
 ## App vendor chunks
 

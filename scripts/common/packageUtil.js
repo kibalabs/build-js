@@ -7,11 +7,6 @@ export const getExternalModules = (packageData) => {
     .concat(Object.keys(packageData.optionalDependencies || {}));
 };
 
-export const isExternalPackageRequest = (packageData, request) => {
-  const externalModules = getExternalModules(packageData);
-  return isExternalModuleRequest(externalModules, request);
-};
-
 export const isExternalModuleRequest = (externalModules, request) => {
   if (request.endsWith('.css')) {
     return false;
