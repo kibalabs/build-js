@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ### Added
 
 ### Changed
+- [PATCH] Changed type-check and type declaration generation to use typescript 7.1's js api (`typescript/sync`) instead of running `tsc` with a generated tsconfig and parsing its output
 
 ### Removed
 
